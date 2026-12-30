@@ -19,7 +19,8 @@ curl -fsSL https://raw.githubusercontent.com/ejhonglab/llm-policies/main/install
 irm https://raw.githubusercontent.com/ejhonglab/llm-policies/main/install.ps1 | iex
 ```
 
-Then restart any AI tools that are open.
+It lists the files it installs. AI tools that are already open may need to be restarted for it to take
+effect.
 
 ## Details
 
