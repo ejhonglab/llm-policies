@@ -1,14 +1,18 @@
 # Adds policy.md to what each AI tool reads at the start of every session, for the current user.
-# Run it again to update.
+#
+# Also has Windows do this again every day ("update"), with the latest policy.md but the copy of
+# this script saved now, so that it never runs new code from GitHub.
 & {
     $ErrorActionPreference = 'Stop'
     [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
 
-    $url = 'https://raw.githubusercontent.com/ejhonglab/llm-policies/main/policy.md'
-    $policy = "$(Invoke-RestMethod $url)".Trim()
+    $url = 'https://raw.githubusercontent.com/ejhonglab/llm-policies/main'
+    $policy = "$(Invoke-RestMethod "$url/policy.md")".Trim()
+    if (-not $policy.StartsWith('# ')) { throw "Not a policy: $url/policy.md" }
 
     function Write-Text($path, $text) {
         $path = Join-Path $HOME $path
+        if ((Test-Path $path) -and [IO.File]::ReadAllText($path) -ceq $text + "`n") { return }
         New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
         # (Set-Content would add a byte order mark in Windows PowerShell)
         [IO.File]::WriteAllText($path, $text + "`n")
@@ -40,4 +44,19 @@
     if ((Test-Path "$HOME/$override") -and (Get-Item "$HOME/$override").Length) { Add-Text $override $policy }
 
     Write-Host "Installed for $HOME"
-}
+
+    if ($args[0] -ne 'update') {
+        Write-Text '.llm-policies/install.ps1' "$(Invoke-RestMethod "$url/install.ps1")".Trim()
+        $arguments = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass ' +
+            "-File `"$(Join-Path $HOME '.llm-policies/install.ps1')`" update"
+        $task = @{
+            TaskName = 'llm-policies'
+            Action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arguments
+            Trigger = New-ScheduledTaskTrigger -Daily -At '12:00'
+            # (if the computer was off then, runs once it is on)
+            Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries
+        }
+        Register-ScheduledTask @task -Force | Out-Null
+        Write-Host 'Will update daily'
+    }
+} @args

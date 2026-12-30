@@ -5,7 +5,7 @@ the installer adds it to what each tool reads at the start of every session.
 
 ## Install
 
-Run this on each computer with access to the lab NAS, and again whenever the policy changes.
+Run this once on each computer with access to the lab NAS. It then checks for a new policy every day.
 
 **Linux or Mac:** paste into a terminal. Installs for everyone who uses the computer.
 
@@ -32,8 +32,15 @@ Then restart any AI tools that are open.
 | xAI | Grok Build | `.grok/rules/llm-policies.md` |
 
 - Your own instructions in `AGENTS.md` and `GEMINI.md` are kept. The policy goes between two
-  `llm-policies` comments, which you can delete to uninstall. Delete the other files whole.
-- To install only for yourself on Linux or a Mac, leave out `sudo`.
+  `llm-policies` comments.
+- To uninstall, first stop the daily update, then delete what is between those comments, and the
+  other files whole.
+  - Linux: `sudo rm /etc/cron.daily/llm-policies`
+  - Mac: `sudo launchctl bootout system/org.ejhonglab.llm-policies` and
+    `sudo rm /Library/LaunchDaemons/org.ejhonglab.llm-policies.plist`
+  - Windows: `Unregister-ScheduledTask llm-policies`
+- To install only for yourself on Linux or a Mac, leave out `sudo`. This doesn't update daily.
+- The daily update only downloads `policy.md`. After a change to the installer, run it again.
 - These are instructions, not a lock: tools should follow them, but nothing blocks access.
 - Chat websites and apps don't read these files. Don't upload the data there.
 - WSL counts as a separate Linux computer.
