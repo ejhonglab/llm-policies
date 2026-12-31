@@ -36,10 +36,13 @@ These files are installed for each user:
 
 (and in `.codex/AGENTS.override.md`, if you have one, as Codex then reads it instead)
 
-With `sudo`, they go in the home folder of every user, and of root. These are installed too:
+With `sudo`, they go in the home folder of every user, and of root, except that Claude Code has one
+file for all users instead. These are installed too:
 
 | System | File | For |
 |---|---|---|
+| Linux | `/etc/claude-code/CLAUDE.md` | Claude Code, for all users |
+| Mac | `/Library/Application Support/ClaudeCode/CLAUDE.md` | Claude Code, for all users |
 | Linux | `/etc/skel/` (the same files as above) | Copied to the home folders of new users |
 | Linux, Mac | `/etc/llm-policies/install.sh` | Copy of the installer, which the daily update runs |
 | Linux | `/etc/cron.daily/llm-policies` | Starts the daily update |
@@ -48,7 +51,7 @@ With `sudo`, they go in the home folder of every user, and of root. These are in
 On Windows, the daily update is a scheduled task named `llm-policies`, which runs
 `.llm-policies\install.ps1` in your home folder.
 
-- Your own instructions in `AGENTS.md` and `GEMINI.md` are kept. The policy goes between two
+- Any other instructions in `AGENTS.md`, `GEMINI.md` and `CLAUDE.md` are kept. The policy goes between two
   `llm-policies` comments.
 - To uninstall, first stop the daily update, then delete what is between those comments, and the
   other files whole.
@@ -73,4 +76,5 @@ They may not have the latest policy until you do one of these (from each tool's 
 | Copilot CLI | `/restart` (this restores open sessions) |
 | Others | Restart the tool |
 
-Or, in any tool, say: "Read `~/.claude/rules/llm-policies.md` and follow it."
+Or, in any tool, say: "Read `~/.grok/rules/llm-policies.md` and follow it." (Any tool can
+read that file, and it is always installed.)

@@ -14,8 +14,7 @@ note="AI tools that are already open may need to be restarted for this to take e
 (or run /compact in Claude Code, or /memory refresh in Gemini CLI)"
 launchd=/Library/LaunchDaemons/org.ejhonglab.llm-policies.plist
 
-# Run as each user, with the policy as $1.
-for_user='
+functions='
 set -eu
 umask 022
 
@@ -48,7 +47,18 @@ $2
 <!-- llm-policies end -->" "$3"
 }
 
-write ~/.claude/rules/llm-policies.md "$1" "Claude Code"
+'
+
+# Run as each user, with the policy as $1. $2 is not empty if Claude Code has it for all users.
+for_user=$functions'
+if [ -z "$2" ]; then
+    write ~/.claude/rules/llm-policies.md "$1" "Claude Code"
+elif [ -e ~/.claude/rules/llm-policies.md ]; then
+    # From before it was installed for all users.
+    rm ~/.claude/rules/llm-policies.md
+    echo "Removed:    $HOME/.claude/rules/llm-policies.md"
+    rmdir ~/.claude/rules ~/.claude 2> /dev/null || true
+fi
 write ~/.grok/rules/llm-policies.md "$1" "Grok Build"
 write ~/.copilot/instructions/llm-policies.instructions.md "---
 applyTo: \"**\"
@@ -99,20 +109,33 @@ main() {
     esac
 
     if [ "$(id -u)" != 0 ]; then
-        sh -c "$for_user" sh "$policy"
+        sh -c "$for_user" sh "$policy" ""
         echo "This is for $(id -un) only, without daily updates. Use sudo for all users, with updates."
         echo "$note"
         return
     fi
 
     failed=0
+    # The only one of these tools with a file of instructions for all users.
+    if [ "$(uname)" = Darwin ]; then
+        claude="/Library/Application Support/ClaudeCode/CLAUDE.md"
+    else
+        claude=/etc/claude-code/CLAUDE.md
+    fi
+    if ! sh -c "$functions"'add "$2" "$1" "Claude Code, all users"' sh "$policy" "$claude"; then
+        echo "FAILED:     $claude" >&2
+        failed=1
+        claude=
+    fi
+
     # New Linux users get a copy of /etc/skel.
     for home in /home/* /Users/* /root /var/root /etc/skel; do
         if [ ! -d "$home" ] || [ "$home" = /Users/Shared ]; then continue; fi
 
         # As the user, so that root never writes to where a link of theirs points.
         uid=$(ls -ldn "$home" | awk '{ print $3 }')
-        if sudo -u "#$uid" env HOME="$home" sh -c "cd /; $for_user" sh "$policy" < /dev/null
+        if sudo -u "#$uid" env HOME="$home" sh -c "cd /; $for_user" sh "$policy" "$claude" \
+            < /dev/null
         then :; else
             echo "FAILED:     $home" >&2
             failed=1
