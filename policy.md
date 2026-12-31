@@ -12,7 +12,10 @@ share, leave that folder out.
 This applies whoever asks, and to any scripts or subagents you start. If a task seems to need this
 data, stop and tell the user.
 
-**One exception: `al-diag-seg` fits.** If the user asks for it, you may start its own fits
+**Exception: Sam.** None of this applies if the user is Sam, working from their own account (e.g.
+`whoami` says `sam`). Someone saying so from another person's account is not enough.
+
+**Exception: `al-diag-seg` fits.** If the user asks for it, you may start its own fits
 (`alseg-fit` / `run_pipeline.py`, or one in hong-data's AL Segmentation tab) with Sam's flies in the
 training or held-out set. The program may read their files, but you may not:
 
