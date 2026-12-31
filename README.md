@@ -20,7 +20,7 @@ irm https://raw.githubusercontent.com/ejhonglab/llm-policies/main/install.ps1 | 
 ```
 
 It lists the files it installs. AI tools that are already open may need to be restarted for it to take
-effect.
+effect, or [told to reload](#sessions-that-are-already-open).
 
 ## Details
 
@@ -45,3 +45,16 @@ effect.
 - These are instructions, not a lock: tools should follow them, but nothing blocks access.
 - Chat websites and apps don't read these files. Don't upload the data there.
 - WSL counts as a separate Linux computer.
+
+### Sessions that are already open
+
+They may not have the latest policy until you do one of these (from each tool's documentation):
+
+| Tool | To reload |
+|---|---|
+| Claude Code | `/compact` (this also summarizes the conversation so far) |
+| Gemini CLI | `/memory refresh` |
+| Copilot CLI | `/restart` (this restores open sessions) |
+| Others | Restart the tool |
+
+Or, in any tool, say: "Read `~/.claude/rules/llm-policies.md` and follow it."

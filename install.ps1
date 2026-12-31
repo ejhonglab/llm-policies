@@ -64,5 +64,6 @@
         Write-Host "Will update these files daily from $url/policy.md"
         Write-Host "(with the scheduled task llm-policies, for $HOME)"
         Write-Host 'AI tools that are already open may need to be restarted for this to take effect.'
+        Write-Host '(or run /compact in Claude Code, or /memory refresh in Gemini CLI)'
     }
 } @args

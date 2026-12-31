@@ -10,7 +10,8 @@ url=https://raw.githubusercontent.com/ejhonglab/llm-policies/main
 # (not in /usr/local, which users can write to on some systems)
 saved=/etc/llm-policies/install.sh
 cron=/etc/cron.daily/llm-policies
-note="AI tools that are already open may need to be restarted for this to take effect."
+note="AI tools that are already open may need to be restarted for this to take effect.
+(or run /compact in Claude Code, or /memory refresh in Gemini CLI)"
 launchd=/Library/LaunchDaemons/org.ejhonglab.llm-policies.plist
 
 # Run as each user, with the policy as $1.
