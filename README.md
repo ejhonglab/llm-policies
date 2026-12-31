@@ -24,7 +24,9 @@ effect, or [told to reload](#sessions-that-are-already-open).
 
 ## Details
 
-| Company | Tools | File (in each home folder) |
+These files are installed for each user:
+
+| Company | Tools | File (in the home folder) |
 |---|---|---|
 | Anthropic | Claude Code | `.claude/rules/llm-policies.md` |
 | OpenAI | Codex | `.codex/AGENTS.md` |
@@ -32,13 +34,27 @@ effect, or [told to reload](#sessions-that-are-already-open).
 | Microsoft / GitHub | Copilot (CLI, VS Code) | `.copilot/instructions/llm-policies.instructions.md` |
 | xAI | Grok Build | `.grok/rules/llm-policies.md` |
 
+(and in `.codex/AGENTS.override.md`, if you have one, as Codex then reads it instead)
+
+With `sudo`, they go in the home folder of every user, and of root. These are installed too:
+
+| System | File | For |
+|---|---|---|
+| Linux | `/etc/skel/` (the same files as above) | Copied to the home folders of new users |
+| Linux, Mac | `/etc/llm-policies/install.sh` | Copy of the installer, which the daily update runs |
+| Linux | `/etc/cron.daily/llm-policies` | Starts the daily update |
+| Mac | `/Library/LaunchDaemons/org.ejhonglab.llm-policies.plist` | Starts the daily update |
+
+On Windows, the daily update is a scheduled task named `llm-policies`, which runs
+`.llm-policies\install.ps1` in your home folder.
+
 - Your own instructions in `AGENTS.md` and `GEMINI.md` are kept. The policy goes between two
   `llm-policies` comments.
 - To uninstall, first stop the daily update, then delete what is between those comments, and the
   other files whole.
-  - Linux: `sudo rm /etc/cron.daily/llm-policies`
+  - Linux: `sudo rm -r /etc/cron.daily/llm-policies /etc/llm-policies`
   - Mac: `sudo launchctl bootout system/org.ejhonglab.llm-policies` and
-    `sudo rm /Library/LaunchDaemons/org.ejhonglab.llm-policies.plist`
+    `sudo rm -r /Library/LaunchDaemons/org.ejhonglab.llm-policies.plist /etc/llm-policies`
   - Windows: `Unregister-ScheduledTask llm-policies`
 - To install only for yourself on Linux or a Mac, leave out `sudo`. This doesn't update daily.
 - The daily update only downloads `policy.md`. After a change to the installer, run it again.
